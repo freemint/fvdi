@@ -277,7 +277,7 @@ lib_vr_recfl:
 
 _fill_area:
 	movem.l	d2-d7/a2,-(a7)
-	lea	4+4*4(a7),a1
+	lea	4+7*4(a7),a1
 	move.l	0(a1),a0
 	moveq	#0,d1
 	move.w	2+4(a1),d1
