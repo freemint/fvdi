@@ -485,6 +485,37 @@ vrt_cpyfm:
 	done_return
 
 
+* fix_planes - Support function
+*              The AES in TOS 3.x derives the number of planes from the number
+*              of colours, which is 256 even in 16 and 32 bit modes. The MFDBs
+*              it uses to save the screen therefore claim to have only 8 planes.
+* In:   a2      MFDB
+*       a3      Workstation struct
+*       a4      Buffer for a corrected MFDB
+* Out:  a2      MFDB to use
+* XXX:  d3
+fix_planes:
+	move.l	a2,d3
+	beq	.end_fix_planes
+	move.l	mfdb_address(a2),d3
+	beq	.end_fix_planes		; Screen
+	cmp.l	wk_screen_mfdb_address(a3),d3
+	beq	.end_fix_planes		; Screen
+	cmp.w	#8,mfdb_bitplanes(a2)
+	bne	.end_fix_planes
+	cmp.w	#8,wk_screen_mfdb_bitplanes(a3)
+	bls	.end_fix_planes
+	move.l	(a2)+,(a4)
+	move.l	(a2)+,4(a4)
+	move.l	(a2)+,8(a4)
+	move.l	(a2)+,12(a4)
+	move.l	(a2)+,16(a4)
+	move.l	a4,a2
+	move.w	wk_screen_mfdb_bitplanes(a3),mfdb_bitplanes(a2)
+.end_fix_planes:
+	rts
+
+
 * lib_vrt_cpyfm - Standard Library function
 * Todo: ?
 *	Clipping should probably not be done for non-screen destinations
@@ -518,7 +549,7 @@ nocheck:
 	uses_d1
 	movem.l	d2-d5/a3-a5,-(a7)
 
-	sub.l	#16,a7		; VDI struct, destination MFDB, VDI struct, source MFDB
+	sub.l	#16+20,a7	; VDI struct, destination MFDB, VDI struct, source MFDB, corrected MFDB
 	move.l	a0,(a7)
 	move.l	a0,8(a7)
 
@@ -559,6 +590,8 @@ nocheck:
 	add.w	2(a2),d2
 
 	move.l	10(a1),a2	; a2 - destination MFDB
+	lea	8+16(a7),a4
+	bsr	fix_planes
 	move.l	a2,8+4(a7)
 
 	move.l	6(a1),a2	; a2 - source MFDB
@@ -577,7 +610,7 @@ nocheck:
 	addq.l	#8,a7
 
 .end_vrt_cpyfm:			; .end:
-	add.l	#16,a7
+	add.l	#16+20,a7
 	movem.l	(a7)+,d2-d5/a3-a5
 	used_d1
 	moveq	#1,d0		; Successful
@@ -716,7 +749,7 @@ lib_vro_cpyfm:
 	uses_d1
 	movem.l	d2-d5/a3-a5,-(a7)
 
-	sub.l	#16,a7		; VDI struct, destination MFDB, VDI struct, source MFDB
+	sub.l	#16+2*20,a7	; VDI struct, destination MFDB, VDI struct, source MFDB, corrected MFDBs
 	move.l	a0,(a7)
 	move.l	a0,8(a7)
 
@@ -732,9 +765,13 @@ lib_vro_cpyfm:
 	beq	.screen_dest
 	moveq	#0,d5		; Not screen as destination
 .screen_dest:
+	lea	16(a7),a4
+	bsr	fix_planes
 	move.l	a2,4(a7)
 
 	move.l	6(a1),a2	; a2 - source MFDB
+	lea	16+20(a7),a4
+	bsr	fix_planes
 	move.l	a2,12(a7)
 
 	move.l	2(a1),a2	; Get rectangle coordinates
@@ -772,7 +809,7 @@ lib_vro_cpyfm:
 	addq.l	#8,a7
 
 .end_vro_cpyfm:			; .end:
-	add.l	#16,a7
+	add.l	#16+2*20,a7
 
 	movem.l	(a7)+,d2-d5/a3-a5
 	used_d1
