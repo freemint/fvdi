@@ -180,11 +180,14 @@ void CDECL vs_curaddress(Virtual *vwk, long row, long column)
 void CDECL v_curtext(Virtual *vwk, short *text, long length)
 {
     Workstation *wk = vwk->real_address;
-    Fgbg colour = get_colour(vwk, vwk->console.reversed);
+    Fgbg colour = get_colour(vwk, 0);
+    Fgbg text_colour = vwk->text.colour;
     short points[8];
 
     lib_vqt_extent(vwk, length, text, points);
+    vwk->text.colour = colour;      /* The drivers ignore the colour given to draw_text() */
     draw_text(vwk, vwk->console.pos.x, vwk->console.pos.y, text, length, colour);
+    vwk->text.colour = text_colour;
     if (vwk->console.pos.x + points[4] >= wk->screen.coordinates.max_x - vwk->text.cell.width)
         vwk->console.pos.x = wk->screen.coordinates.max_x + 1 - vwk->text.cell.width;
     else
