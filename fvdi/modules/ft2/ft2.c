@@ -666,7 +666,11 @@ Fontheader *ft2_load_font(Virtual *vwk, const char *filename)
         else /* as the above function just sets the name from TTF fonts, we still do this */
         {
             char buf[128];
-            sprintf(buf, "%s %s %d", face->family_name, face->style_name, face->available_sizes[0].height);
+
+            if (face->num_fixed_sizes)
+                sprintf(buf, "%s %s %d", face->family_name, face->style_name, face->available_sizes[0].height);
+            else
+                sprintf(buf, "%s %s", face->family_name, face->style_name);
             strncpy(font->name, buf, 32);
         }
 
