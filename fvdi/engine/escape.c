@@ -155,24 +155,25 @@ void CDECL v_enter_cur(Virtual *vwk)
 }
 
 
+/* Rows and columns are counted from 1 */
 void CDECL vs_curaddress(Virtual *vwk, long row, long column)
 {
     Workstation *wk = vwk->real_address;
     short max_row, max_column;
 
     vq_chcells(vwk, &max_row, &max_column);
-    if (row < 0)
+    if (row < 1)
         vwk->console.pos.y = wk->screen.coordinates.min_y;
     else if (row > max_row)
         vwk->console.pos.y = wk->screen.coordinates.max_y + 1 - vwk->text.cell.height;
     else
-        vwk->console.pos.y = row * vwk->text.cell.height;
-    if (column < 0)
+        vwk->console.pos.y = (row - 1) * vwk->text.cell.height;
+    if (column < 1)
         vwk->console.pos.x = wk->screen.coordinates.min_x;
     else if (column > max_column)
         vwk->console.pos.x = wk->screen.coordinates.max_x + 1 - vwk->text.cell.width;
     else
-        vwk->console.pos.x = column * vwk->text.cell.width;
+        vwk->console.pos.x = (column - 1) * vwk->text.cell.width;
 }
 
 
@@ -207,6 +208,6 @@ void CDECL vq_curaddress(Virtual *vwk, short *row, short *column)
 {
     Workstation *wk = vwk->real_address;
 
-    *row = (vwk->console.pos.y - wk->screen.coordinates.min_y) / vwk->text.cell.height;
-    *column = (vwk->console.pos.x - wk->screen.coordinates.min_x) / vwk->text.cell.width;
+    *row = (vwk->console.pos.y - wk->screen.coordinates.min_y) / vwk->text.cell.height + 1;
+    *column = (vwk->console.pos.x - wk->screen.coordinates.min_x) / vwk->text.cell.width + 1;
 }
