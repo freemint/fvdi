@@ -187,9 +187,9 @@ lib_v_ftext_offset:
 	addq.l	#4,a2
 	ldbra	d0,.loop,1
 
+	move.w	d2,d1
 	movem.l	(a7)+,d2-d6/a2-a4
 
-	move.w	d2,d1
 	cmp.w	#2,vwk_text_alignment_horizontal(a0)
 	beq	.right_justified_f
 	lsr.w	#1,d1 
