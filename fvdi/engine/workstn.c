@@ -477,10 +477,10 @@ void CDECL v_clsvwk(Virtual *vwk, VDIpars *pars)
             free(vwk->fill.user.pattern.extra);
         if (vwk->palette != NULL)
             free((void *)(((long)vwk->palette & ~1) - NEG_PAL_N * sizeof(Colour)));
+        if (vwk->text.current_font)
+            vwk->text.current_font->extra.ref_count--; /* Allow the font to be freed if appropriate */
     }
 
-    if (vwk->text.current_font)
-        vwk->text.current_font->extra.ref_count--; /* Allow the font to be freed if appropriate */
     free(vwk);	/* This will work for off-screen bitmaps too, fortunately */
 
     /* Reset VDI structure address to default */
