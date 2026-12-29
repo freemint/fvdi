@@ -70,12 +70,6 @@ booted
 # chains, but this might cause trouble together with some other TSR.
 #singlebend
 
-# Unless this is uncommented, fVDI tries to allocate memory as itself
-# rather than the calling application under normal TOS.
-# This option might possibly be useful if fVDI is launched before
-# MiNT.
-#nopidalloc
-
 # If this is uncommented, fVDI will refrain from keeping a list of all
 # allocated memory blocks. This option is useful if fVDI is launched
 # before MiNT running with memory protection.

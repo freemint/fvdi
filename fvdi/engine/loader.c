@@ -127,7 +127,6 @@ static long swap_key(Virtual *vwk, const char **ptr);
 static long go_to(Virtual *vwk, const char **ptr);
 static long case_key(Virtual *vwk, const char **ptr);
 static long echo_text(Virtual *vwk, const char **ptr);
-static long set_pid(Virtual *vwk, const char **ptr);
 static long set_width(Virtual *vwk, const char **ptr);
 static long set_height(Virtual *vwk, const char **ptr);
 static long set_blocks(Virtual *vwk, const char **ptr);
@@ -163,7 +162,7 @@ static Option const options[] = {
     {"nvdifix", { &dummy_v }, 1 },          /* obsolete */
     {"lineafix", { &lineafix }, 1 },        /* lineafix, modify more lineA variables than normally */
     {"xbiosfix", { &xbiosfix }, 1 },        /* xbiosfix, return correct screen addresses from the XBIOS */
-    {"nopidalloc", { set_pid }, -1 },       /* nopidalloc, don`t modify PID when allocating memory */
+    {"nopidalloc", { &dummy_v }, 1 },       /* obsolete */
     {"singlebend", { &singlebend }, 1 },    /* singlebend, don't bend Trap #2 except at installation */
     {"nomemlink", { &memlink }, 0 },        /* nomemlink, don't maintain a list of allocated blocks of memory */
     {"keep", { &keep }, 1 },                /* keep, doesn't do anything at all currently */
@@ -652,16 +651,6 @@ static long echo_text(Virtual *vwk, const char **ptr)
     *ptr = get_token(*ptr, token, TOKEN_SIZE);
     (void) Cconws(token);
     (void) Cconws("\x0d\x0a");
-
-    return 1;
-}
-
-
-static long set_pid(Virtual *vwk, const char **ptr)
-{
-    pid = 0;
-    (void) vwk;
-    (void) ptr;
 
     return 1;
 }
