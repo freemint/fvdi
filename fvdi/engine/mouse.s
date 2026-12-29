@@ -140,10 +140,11 @@ lib_v_show_c:
 	move.l	vwk_real_address(a0),a1
 	move.l  a0,-(a7)
 	move.l	_linea_vars,a0
+	tst.w	M_HID_CNT(a0)
+	lbeq	.end,1				; Already shown?
 	tst.w	d0
 	lbeq	.set_,2
 	move.w	M_HID_CNT(a0),d0
-	lbeq	.end,1				; Already shown?
 	subq.w	#1,d0
  label .set_,2
 	move.w	d0,M_HID_CNT(a0)
