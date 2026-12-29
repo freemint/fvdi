@@ -343,7 +343,7 @@ long CDECL init(Access *_access, Driver *driver, Virtual *vwk, char *opts)
     wk->screen.type = 4;
     wk->screen.colour = 1;
     wk->screen.bkg_colours = 0;         /* ? */
-    wk->screen.look_up_table = 1;       /* Why?!? */
+    wk->screen.look_up_table = 1;       /* Like NVDI, also for a software palette */
     wk->screen.palette.possibilities = 0;   /* More than 32767 colours available */
     /* Values and transformation table */
     /* Pixel width/height */

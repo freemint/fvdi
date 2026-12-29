@@ -308,7 +308,6 @@ long initialize(Virtual *vwk)
     vwk = me->default_vwk;  /* This is what we're interested in */
     wk = vwk->real_address;
 
-    wk->screen.look_up_table = 0;           /* Was 1 (???)  Shouldn't be needed (graphics_mode) */
     wk->screen.mfdb.standard = 0;
 
     /* Unconverted fvdi.sys values, opnwk() converts them for the final resolution */
@@ -504,7 +503,6 @@ Virtual* opnwk(Virtual *vwk)
     wk->screen.coordinates.max_x = wk->screen.mfdb.width - 1;
     wk->screen.coordinates.max_y = wk->screen.mfdb.height - 1;
 
-    wk->screen.look_up_table = 0;           /* Was 1 (???)  Shouldn't be needed (graphics_mode) */
     wk->screen.mfdb.standard = 0;
 
     if (pixel.width > 0)            /* Starts out as screen width */
