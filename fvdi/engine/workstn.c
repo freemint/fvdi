@@ -14,6 +14,7 @@
 #include "globals.h"
 
 #define NEG_PAL_N	9	/* Number of negative palette entries */
+#define EXTRA_HANDLES	62	/* Handles in each extra table */
 
 
 Virtual **handle_link = 0;
@@ -140,10 +141,10 @@ static short find_free_handle(Virtual ***handle_entry)
         link = (Virtual ***)&handle_table[-1];
     }
 
-    handle_table = (Virtual **)malloc(64 * sizeof(Virtual *));
+    handle_table = (Virtual **)malloc((EXTRA_HANDLES + 2) * sizeof(Virtual *));
     if (handle_table)
     {
-        handles = *(long *)handle_table / sizeof(Virtual *) - 2;
+        handles = EXTRA_HANDLES;
         if (debug)
         {
             PRINTF(("Allocated space for %d extra handles\n", handles));
