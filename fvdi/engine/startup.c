@@ -82,7 +82,11 @@ static long old_fsmc = 0;
 
 
 /* Stack should probably be allocated dynamically */
-static char vdi_stack[8192];   /* Used to be 2048, but Standa wants 8192 for FreeType */
+#ifdef FT2
+static char vdi_stack[65536];  /* FreeType's autohinter needs more than 32 kbyte */
+#else
+static char vdi_stack[8192];
+#endif
 char *vdi_stack_top = &vdi_stack[sizeof(vdi_stack)];
 long vdi_stack_size = sizeof(vdi_stack);
 
