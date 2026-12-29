@@ -12,12 +12,17 @@
 #include "function.h"
 
 
-void CDECL bconout_char(long ch)
+/* Returns 0 if the character has to be printed by the original Bconout() */
+long CDECL bconout_char(long ch)
 {
     static short esc = 0;
     static short inverse = 0;
     static short params = 0;
     static char str[] = " ";
+
+    /* kputs() would call Bconout() again */
+    if (kputs_to_console())
+        return 0;
 
     ch &= 0xff;
 
@@ -39,13 +44,13 @@ void CDECL bconout_char(long ch)
         }
 
         esc = 0;
-        return;
+        return 1;
     }
 
     if (params > 0)
     {
         params--;
-        return;
+        return 1;
     }
 
     switch ((int) ch)
@@ -55,4 +60,6 @@ void CDECL bconout_char(long ch)
         kputs(str);
         break;
     }
+
+    return 1;
 }

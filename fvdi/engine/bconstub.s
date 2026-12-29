@@ -27,7 +27,9 @@ _bconout_stub:
 	jsr	_bconout_char
 	addq.l	#4,a7
 
-	movem.l	(a7)+,d0-d2/a0-a2
+	tst.l	d0
+	movem.l	(a7)+,d0-d2/a0-a2	; Does not change the flags
+	beq	bconout_orig
 
 	tst.l	_screen_wk
 	beq	bconout_orig

@@ -139,7 +139,7 @@ void CDECL vq_devinfo(VDIpars *pars);
 
 void CDECL scall_v_clswk(long handle);
 
-void CDECL bconout_char(long ch);
+long CDECL bconout_char(long ch);
 
 void CDECL vq_chcells(Virtual *vwk, short *rows, short *columns);
 void CDECL v_curup(Virtual *vwk);

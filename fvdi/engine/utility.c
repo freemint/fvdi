@@ -1376,6 +1376,13 @@ static void cconws(const char *text)
     }
 }
 
+/* Check whether the output of kputs() goes to the console */
+int kputs_to_console(void)
+{
+    return debug_out == -2 || debug_out == 2 || (debug_out == -1 && nf_print_id == 0);
+}
+
+
 long DRIVER_EXPORT kputs(const char *text)
 {
     if ((debug_out == -3) && debug_file)

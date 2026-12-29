@@ -88,6 +88,7 @@ long key_wait(void);
 
 void DRIVER_EXPORT error(const char *text1, const char *text2);
 
+int kputs_to_console(void);
 long DRIVER_EXPORT kputs(const char *text);
 long DRIVER_EXPORT kprintf(const char *format, ...) __attribute__((format(printf, 1, 2)));
 long DRIVER_EXPORT ksprintf(char *buf, const char *format, ...) __attribute__((format(printf, 2, 3)));
