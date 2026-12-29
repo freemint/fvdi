@@ -14,7 +14,7 @@ transparent	equ	1		; Fall through?
 	xref	clip_rect
 	xref	setup_blit,setup_plot,tos_colour
 	xref	_expand_area
-	xref	_pattern_ptrs
+	xref	_pattern_ptrs,_hollow
 	xref	_default_line
 	xref	_vr_transfer_bits,_colour_entry
 	xref	_set_colour_table,_colour_table,_inverse_table
@@ -113,17 +113,11 @@ v_bar:
 * In:   a1      Parameters   lib_v_bar(points)
 *       a0      VDI struct
 lib_v_bar:
-	tst.w	vwk_fill_interior(a0)
-	bne	.do_fill		; Not hollow, so draw
-	tst.w	vwk_fill_perimeter(a0)
-	bne	.no_fill		; Hollow and perimeter, so don't draw (right?)
-.do_fill:
 	movem.l	a0-a1,-(a7)
 	bsr	lib_vr_recfl
 	movem.l	(a7)+,a0-a1
 	tst.w	vwk_fill_perimeter(a0)
 	beq	.bar_end	; 1$ .end
-.no_fill:
 	movem.l	d2-d7,-(a7)
 	move.l	vwk_real_address(a0),a2
 	move.l	wk_r_fill(a2),a2
@@ -241,8 +235,10 @@ lib_vr_recfl:
 
 	tst.w	d5
 	bne	.solid
+	lea	_hollow,a2
+	cmp.w	#1,vwk_mode(a0)
+	bne	.got_pattern
 	swap	d0			; Hollow, so background colour
-;	bra	.end			; Hollow, so no drawing (right?)
 .solid:
 
 	cmp.w	#4,d5

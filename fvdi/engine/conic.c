@@ -118,7 +118,7 @@ static void col_pat(Virtual *vwk, Fgbg *fill_colour, Fgbg *border_colour, short 
     interior = vwk->fill.interior;
 
     *border_colour = vwk->fill.colour;
-    if (interior)
+    if (interior || vwk->mode != 1)
     {
         *fill_colour = vwk->fill.colour;
     } else
@@ -130,6 +130,9 @@ static void col_pat(Virtual *vwk, Fgbg *fill_colour, Fgbg *border_colour, short 
     if (interior == 4)
     {
         *pattern = vwk->fill.user.pattern.in_use;
+    } else if (interior == 0 && vwk->mode != 1)
+    {
+        *pattern = hollow;
     } else
     {
         *pattern = pattern_ptrs[interior];

@@ -52,6 +52,7 @@ extern void *default_opcode11[];
 
 extern short *pattern_ptrs[];
 extern short solid[];
+extern short hollow[];
 
 extern short width;
 extern short height;

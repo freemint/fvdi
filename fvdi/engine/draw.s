@@ -19,7 +19,7 @@ transparent	equ	1		; Fall through?
 	xref	_line_types
 	xref	lib_vqt_extent,lib_vrt_cpyfm
 	xref	asm_allocate_block,asm_free_block
-	xref	_pattern_ptrs
+	xref	_pattern_ptrs,_hollow
 	xref	_filled_poly,_filled_poly_m,_ellipsearc,_wide_line,_calc_bez
 	xref	_do_arrow
 	xref	_arc_split,_arc_min,_arc_max
@@ -603,6 +603,9 @@ col_pat:
 
 	tst.w	d5
 	bne	.solid
+	lea	_hollow,a2
+	cmp.w	#1,vwk_mode(a0)
+	bne	.got_pattern
 	swap	d0			; Hollow, so background colour
 .solid:
 
