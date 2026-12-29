@@ -43,7 +43,6 @@ static long CDECL setup_fvdi(unsigned long, long);
 
 /* called from startup assembler code */
 long CDECL startup(void);
-void CDECL recheck_mtask(void);
 void CDECL vdi_debug(VDIpars * pars, long pc);
 void CDECL trap2_debug(long type, VDIpars *pars, unsigned short *stack);
 void CDECL lineA_debug(long opcode, long pc);

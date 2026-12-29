@@ -131,6 +131,7 @@ void CDECL wide_line(Virtual *vwk, short *pts, long numpts, Fgbg colour, short *
 void CDECL do_arrow(Virtual *vwk, short *pts, long numpts, Fgbg colour, short *points, long mode);
 
 void CDECL v_opnvwk(Virtual *vwk, VDIpars * pars);
+void CDECL recheck_mtask(void);
 void CDECL v_opnwk(VDIpars *pars);
 void CDECL v_clsvwk(Virtual *vwk, VDIpars *pars);
 void CDECL v_clswk(Virtual *vwk, VDIpars *pars);

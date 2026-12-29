@@ -375,6 +375,8 @@ void CDECL v_opnwk(VDIpars *pars)
     Workstation *wk;
     unsigned short hnd, oldhnd;
 
+    recheck_mtask();    /* MiNT/MagiC started after fVDI? */
+
     /* For now, just assume that any
      * workstation handle >10 is non-fVDI
      */
