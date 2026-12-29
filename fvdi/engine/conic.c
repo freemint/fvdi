@@ -52,6 +52,20 @@ void ellipsearc(Virtual * vwk, long gdp_code, long xc, long yc, long xrad, long 
 void rounded_box(Virtual * vwk, long gdp_code, short *coords);
 
 
+/* The outline of a filled shape does not depend on the line type and width */
+static void draw_perimeter(Virtual *vwk, long num_pts, Fgbg colour, short *points)
+{
+    short type = vwk->line.type;
+    short width = vwk->line.width;
+
+    vwk->line.type = 1;
+    vwk->line.width = 1;
+    c_pline(vwk, num_pts, colour, points);
+    vwk->line.type = type;
+    vwk->line.width = width;
+}
+
+
 static void clc_arc(Virtual *vwk, long gdp_code, long xc, long yc, long xrad, long yrad,
              long beg_ang, long end_ang, long del_ang, long n_steps,
              Fgbg fill_colour, Fgbg border_colour,
@@ -104,9 +118,8 @@ static void clc_arc(Virtual *vwk, long gdp_code, long xc, long yc, long xrad, lo
     {
         fill_poly(vwk, points - (n_steps + 1) * 2, n_steps + 1,
                   fill_colour, pattern, points, mode, interior_style);
-        if (gdp_code != 4 && gdp_code != 5) /* TOS VDI doesn't draw the perimeter for v_circle() and v_ellipse() */
-            if (vwk->fill.perimeter)
-                c_pline(vwk, n_steps + 1, border_colour, points - (n_steps + 1) * 2);
+        if (vwk->fill.perimeter)
+            draw_perimeter(vwk, n_steps + 1, border_colour, points - (n_steps + 1) * 2);
     }
 }
 
@@ -306,7 +319,7 @@ void rounded_box(Virtual *vwk, long gdp_code, short *coords)
     {
         fill_poly(vwk, points, 21, fill_colour, pattern, &points[42], vwk->mode, interior_style);
         if (vwk->fill.perimeter)
-            c_pline(vwk, 21, border_colour, points);
+            draw_perimeter(vwk, 21, border_colour, points);
     }
 
     free_block(points);
