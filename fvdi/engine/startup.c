@@ -27,9 +27,6 @@
 #define ACTIVE		1		/* fVDI installed */
 #define BOOTED		2		/* fVDI can't be removed */
 
-#define MAX_NVDI_SEARCH		100	/* Words of forward search from the initial NVDI dispatcher */
-#define MAX_NVDI_DISTANCE	10000	/* Allowed distance between the two dispatchers */
-
 
 /*
  * Global variables
@@ -43,8 +40,6 @@ void *linea_vars;
 
 static long CDECL remove_fvdi(void);
 static long CDECL setup_fvdi(unsigned long, long);
-
-static int nvdi_patch(void);
 
 /* called from startup assembler code */
 long CDECL startup(void);
@@ -86,7 +81,6 @@ struct Super_data *super = 0;
 
 static long old_eddi = 0;
 static long old_fsmc = 0;
-static long old_nvdi = 0;
 
 
 /* Stack should probably be allocated dynamically */
@@ -129,6 +123,15 @@ long startup(void)
     {
         /* Make the utility routines ready for use */
         error("Error while initializing utility routines.", NULL);
+        return 0;
+    }
+
+    if (find_xbra(34 * 4, "NVDI"))
+    {
+        (void) Cconws("fVDI: NVDI is already running.\r\n"
+                      "Start NVDI after fVDI or disable it.\r\n"
+                      "Press any key to exit.\r\n");
+        Crawcin();
         return 0;
     }
 
@@ -215,11 +218,6 @@ long startup(void)
     sub_call = get_sub_call();
 
     old_gdos = vq_gdos();
-
-    if (nvdifix && nvdi_patch() && debug)
-    {
-        PUTS("Patching NVDI dispatcher\n");
-    }
 
 #if 0 /* currently does not work */
     if (booted && !singlebend)
@@ -379,9 +377,6 @@ long startup(void)
 
     if (nvdi_cookie)
     {
-        old_nvdi = get_cookie("NVDI", 0);
-        if (old_nvdi == -1)
-            old_nvdi = 0;
         set_cookie("NVDI", (long)&readable->nvdi_cookie);
     }
 
@@ -431,8 +426,6 @@ static long CDECL remove_fvdi(void)
             set_cookie("EdDI", old_eddi);
         if (old_fsmc)
             set_cookie("FSMC", old_fsmc);
-        if (old_nvdi)
-            set_cookie("NVDI", old_nvdi);
         remove_xbra(34 * 4, "fVDI");		/* Trap #2 handler */
         remove_xbra(46 * 4, "fVDI");		/* Trap #14 handler */
         remove_xbra(10 * 4, "fVDI");		/* LineA handler */
@@ -509,67 +502,6 @@ static long CDECL setup_fvdi(unsigned long type, long value)
     }
 
     return ret;
-}
-
-
-/*
- * Modify a loaded NVDI so that it will never try
- * to move itself forward in the Trap #2 chain.
- */
-static int nvdi_patch(void)
-{
-    long xbra_v, nvdi_v;
-    long *addr, link, *nvdi, *test;
-    int i, found;
-
-    xbra_v = str2long("XBRA");
-    nvdi_v = str2long("NVDI");
-
-    /*
-     * Search Trap #2 XBRA chain for NVDI
-     */
-
-    link = 0x88;
-    addr = (long *) get_protected_l(link);
-    while ((addr[-3] == xbra_v) && (addr[-2] != nvdi_v))
-    {
-        link = (long)&addr[-1];
-        addr = *(long **)link;
-    }
-
-    if (addr[-2] != nvdi_v)
-        return 0;				/* No NVDI found! */
-
-    /*
-     * Somewhere in the initial NVDI dispatcher there is, hopefully,
-     * a pointer to the 'real' one. Find this by checking all potential
-     * pointers for another XBRA id.
-     */
-
-    nvdi = addr;
-    found = 0;
-    for (i = 0; i < MAX_NVDI_SEARCH; i++)
-    {
-        addr = (long *)((long)addr + 2);
-        test = (long *)*addr;
-        if ((ABS(test - nvdi) < MAX_NVDI_DISTANCE / 4) && (test[-3] == xbra_v))
-        {
-            found = 1;
-            break;
-        }
-    }
-
-    /*
-     * If the 'real' NVDI dispatch was found, bypass the initial one.
-     */
-
-    if (found)
-    {
-        set_protected_l(link, (long)test);
-        test[-1] = nvdi[-1];
-    }
-
-    return found;
 }
 
 

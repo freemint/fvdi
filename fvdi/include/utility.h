@@ -24,6 +24,7 @@ void set_l(long addr, long value);
  */
 long DRIVER_EXPORT get_cookie(const char *cname, long super);
 long DRIVER_EXPORT set_cookie(const char *name, long value);
+long find_xbra(long vector, const char *name);
 long remove_xbra(long vector, const char *name);
 
 /*

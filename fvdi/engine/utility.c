@@ -197,10 +197,11 @@ long DRIVER_EXPORT get_cookie(const char *cname, long super)
 
 
 /*
- * Follows an XBRA chain and removes a link if found.
- * Returns 0 if XBRA id not found.
+ * Follows an XBRA chain.
+ * Returns the address which holds the pointer to the named routine,
+ * or 0 if XBRA id not found.
  */
-long remove_xbra(long vector, const char *name)
+long find_xbra(long vector, const char *name)
 {
     long link, *addr, name_l, xbra_l;
 
@@ -217,6 +218,22 @@ long remove_xbra(long vector, const char *name)
     if (addr[-3] != xbra_l)
         return 0;
 
+    return link;
+}
+
+
+/*
+ * Follows an XBRA chain and removes a link if found.
+ * Returns 0 if XBRA id not found.
+ */
+long remove_xbra(long vector, const char *name)
+{
+    long link, *addr;
+
+    if ((link = find_xbra(vector, name)) == 0)
+        return 0;
+
+    addr = (long *) get_protected_l(link);
     set_protected_l(link, addr[-1]);    /* Might well be an exception vector */
 
     return 1;

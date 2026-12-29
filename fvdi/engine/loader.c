@@ -70,7 +70,6 @@ List *module_list = 0;
 short booted = 0;
 short keep = 0;
 short debug = 0;
-short nvdifix = 0;
 short key_pressed = 0;
 short key_stored = 0;
 short lineafix = 0;
@@ -161,7 +160,7 @@ static Option const options[] = {
     {"booted", { &booted }, 1 },            /* booted, fVDI really runs from the AUTO folder */
     {"fakeboot", { &dummy_v }, 1 },         /* obsolete */
     {"oldmouse", { &dummy_v }, 1 },         /* obsolete */
-    {"nvdifix", { &nvdifix }, 1 },          /* nvdifix, patch NVDI for 'background' operation */
+    {"nvdifix", { &dummy_v }, 1 },          /* obsolete */
     {"lineafix", { &lineafix }, 1 },        /* lineafix, modify more lineA variables than normally */
     {"xbiosfix", { &xbiosfix }, 1 },        /* xbiosfix, return correct screen addresses from the XBIOS */
     {"nopidalloc", { set_pid }, -1 },       /* nopidalloc, don`t modify PID when allocating memory */

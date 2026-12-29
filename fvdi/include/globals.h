@@ -77,7 +77,6 @@ extern long vdi_stack_size;
  */
 extern short booted;
 extern short debug;
-extern short nvdifix;
 extern short lineafix;
 extern short bconout;
 extern short xbiosfix;

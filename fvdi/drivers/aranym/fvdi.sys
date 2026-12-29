@@ -43,11 +43,6 @@ booted
 
 # ----- Various fixes -----
 
-# With this uncommented fVDI can use NVDI as a background VDI (for
-# dealing with non-screen devices). Some strange problems still
-# remain, though.
-#nvdifix
-
 # Some programs look in the lineA variables for certain information.
 # Uncomment this to make fVDI do a few more changes there.
 #lineafix

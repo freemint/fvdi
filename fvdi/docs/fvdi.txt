@@ -15,9 +15,8 @@ fVDI can nowadays usually (there are some problems with resolution extension
 programs, such as Videlity) be run from the AUTO folder if the correct
 options are set. If you have NVDI too, you can make NVDI use fVDI for the
 actual screen output by making sure that NVDI runs last. This will be slower,
-but you'll be able to use NVDI's outline fonts and printer drivers (if you
-don't need the outline fonts, NVDI can run before fVDI and then there will be
-no speed penalty for screen output).
+but you'll be able to use NVDI's outline fonts and printer drivers. fVDI does
+not start when NVDI is already running.
 It's also possible to start fVDI from the desktop by simply double clicking
 FVDI.PRG, but then you have to comment out the 'booted' option in FVDI.SYS.
 
