@@ -36,6 +36,21 @@ static Fgbg get_colour(Virtual *vwk, int reversed)
 }
 
 
+/* Fill part of the screen, regardless of the clip rectangle set by the application */
+static void clear_area(Virtual *vwk, long x1, long y1, long x2, long y2, Fgbg colour)
+{
+    Workstation *wk = vwk->real_address;
+    RECT16 clip = vwk->clip.rectangle;
+
+    vwk->clip.rectangle.x1 = wk->screen.coordinates.min_x;
+    vwk->clip.rectangle.y1 = wk->screen.coordinates.min_y;
+    vwk->clip.rectangle.x2 = wk->screen.coordinates.max_x;
+    vwk->clip.rectangle.y2 = wk->screen.coordinates.max_y;
+    fill_area(vwk, x1, y1, x2, y2, colour);
+    vwk->clip.rectangle = clip;
+}
+
+
 void CDECL vq_chcells(Virtual *vwk, short *rows, short *columns)
 {
     Workstation *wk = vwk->real_address;
@@ -94,8 +109,8 @@ void CDECL v_eeol(Virtual *vwk)
     Workstation *wk = vwk->real_address;
     Fgbg colour = get_colour(vwk, !vwk->console.reversed);
 
-    fill_area(vwk, vwk->console.pos.x, vwk->console.pos.y, wk->screen.coordinates.max_x,
-              vwk->console.pos.y + vwk->text.cell.height - 1, colour);
+    clear_area(vwk, vwk->console.pos.x, vwk->console.pos.y, wk->screen.coordinates.max_x,
+               vwk->console.pos.y + vwk->text.cell.height - 1, colour);
 }
 
 
@@ -108,11 +123,11 @@ void CDECL v_eeos(Virtual *vwk)
     {
         v_eeol(vwk);
         if (vwk->console.pos.y <= wk->screen.coordinates.max_y - vwk->text.cell.height)
-            fill_area(vwk, 0, vwk->console.pos.y + vwk->text.cell.height,
-                      wk->screen.coordinates.max_x, wk->screen.coordinates.max_y, colour);
+            clear_area(vwk, 0, vwk->console.pos.y + vwk->text.cell.height,
+                       wk->screen.coordinates.max_x, wk->screen.coordinates.max_y, colour);
     } else
     {
-        fill_area(vwk, 0, vwk->console.pos.y, wk->screen.coordinates.max_x, wk->screen.coordinates.max_y, colour);
+        clear_area(vwk, 0, vwk->console.pos.y, wk->screen.coordinates.max_x, wk->screen.coordinates.max_y, colour);
     }
 }
 
