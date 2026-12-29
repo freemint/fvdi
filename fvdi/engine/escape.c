@@ -98,7 +98,7 @@ void CDECL v_curleft(Virtual *vwk)
     Workstation *wk = vwk->real_address;
 
     if (vwk->console.pos.x > wk->screen.coordinates.min_x + vwk->text.cell.width)
-        vwk->console.pos.x += vwk->text.cell.width;
+        vwk->console.pos.x -= vwk->text.cell.width;
     else
         vwk->console.pos.x = wk->screen.coordinates.min_x;
 }
