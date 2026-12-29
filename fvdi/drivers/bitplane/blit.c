@@ -765,11 +765,12 @@ static void bit_blt(struct blit_frame *info)
     /* Does destination just span a single word? */
     if (!d_span)
     {
-        /* Merge both end masks into Endmask1. */
+        /*
+         * Merge both end masks into Endmask1, which is the left end mask
+         * from left to right and the right end mask from right to left.
+         */
         lendmask &= rendmask;           /* Single word end mask */
-#if 0
         rendmask = lendmask;
-#endif
         skew_idx |= 0x0004;             /* Single word dst */
         /* The other end masks will be ignored by the BLiTTER */
     }
