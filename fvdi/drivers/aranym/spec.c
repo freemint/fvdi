@@ -386,7 +386,6 @@ static void setup_wk(Virtual *vwk)
     wk->screen.coordinates.max_x = wk->screen.mfdb.width - 1;
     wk->screen.coordinates.max_y = (wk->screen.mfdb.height & 0xfff0) - 1;   /* Desktop can't deal with non-16N heights */
 
-    wk->screen.look_up_table = 0;       /* Was 1 (???)  Shouldn't be needed (graphics_mode) */
     wk->screen.mfdb.standard = 0;
 
     if (pixel.width > 0)                /* Starts out as screen width */
