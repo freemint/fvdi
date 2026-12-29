@@ -46,11 +46,6 @@ booted
 #arcmin 8
 #arcmax 256
 
-# Uncomment this to force fVDI to make do with a single Trap #2
-# bending. Normally fVDI tries to move itself forward in the vector
-# chains, but this might cause trouble together with some other TSR.
-singlebend
-
 # Uncomment this to disable all the VDI vector functions (vex_).
 #novex
 

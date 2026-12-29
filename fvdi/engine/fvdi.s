@@ -40,13 +40,11 @@ STACK_SIZE	equ	4096		; Used to be 2048
 	xref	_screen_virtual,_default_virtual,_screen_wk
 	xref	redirect_d0
 	xref	start_unimpl,end_unimpl
-	xref	_recheck_mtask
 	xref	_debug,_xbiosfix
-	xref	_vdi_debug,_trap2_debug,_lineA_debug
+	xref	_vdi_debug,_lineA_debug
 	xref	_vq_gdos_value
 
 	xdef	_init
-	xdef	_trap2_address,_trap2_temp
 	xdef	_vdi_dispatch
 	xdef	_eddi_dispatch
 	xdef	_data_start,_bss_start
@@ -96,76 +94,6 @@ _init:
 .error:
 	move.w	#$0,-(a7)	; Pterm0
 	trap	#1
-
-
-* XBRA chain for Trap #2
-	dc.b	"XBRA"
-	dc.b	"fVDI"
-_trap2_address:
-	dc.l	0
-
-* trap2_temp - Startup support
-* Todo: Efficiency? Dangers?
-* In:	d0	$73 for VDI, else jump to old routine
-*	d1	Parameter block
-_trap2_temp:
-	tst.l	_vdi_address		; If we get here after the real fVDI
-	bne	.tt_no_vdi		;  dispatcher is linked in, just leave.
-
-  ifne FVDI_DEBUG
-	cmp.w	#2,_debug
-	bls	.no_debug1
-
-	movem.l	d0-d2/a0-a2,-(a7)
-
-	move.l	a7,a0
-	add.w	#6*4,a0
-	move.l	a0,-(a7)
-	move.l	d1,-(a7)
-	move.l	d0,-(a7)
-	jsr	_trap2_debug
-	add.w	#12,a7
-
-	movem.l	(a7)+,d0-d2/a0-a2
-.no_debug1:
-  endc
-
-
-	cmp.w	#$73,d0
-	bne	.tt_no_vdi
-
-
-	move.l	a2,-(a7)		; Some always needed
-
-	move.l	d1,a2			; a2 - parameter block
-	move.l	control(a2),a2		; a2 - control
-
-	move.w	function(a2),d0		; d0 - function number
-
-	cmp.w	#1,d0			; Don't do anything until the
-	bne	.no_interest		;  screen workstation is opened.
-
-	move.l	$88,a2
-	cmp.l	#_trap2_temp,a2
-	bne	.not_alone
-	move.l	_trap2_address,a2
-.not_alone:
-	move.l	a2,_vdi_address
-	move.l	#_vdi_dispatch,$88	; Link in the real dispatcher
-
-	movem.l	d1-d2/a0-a1,-(a7)
-	bsr	_recheck_mtask		; MiNT/MagiC started after fVDI?
-	movem.l	(a7)+,d1-d2/a0-a1
-
-	move.l	(a7)+,a2
-	moveq	#$73,d0
-	bra	_vdi_dispatch
-
-.no_interest:
-	move.l	(a7)+,a2
-.tt_no_vdi:
-	move.l	_trap2_address,-(a7)
-	rts
 
 
 * XBRA chain for Trap #2

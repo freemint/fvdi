@@ -26,12 +26,10 @@ extern short key_pressed;
 extern long *pid;
 extern void *linea_vars;
 
-extern void (*trap2_address)(void);
 extern void (*vdi_address)(void);
 extern void (*trap14_address)(void);
 extern void (*lineA_address)(void);
 
-void trap2_temp(void);
 void trap14(void);
 void lineA(void);
 void vdi_dispatch(void);
@@ -80,7 +78,6 @@ extern short debug;
 extern short lineafix;
 extern short bconout;
 extern short xbiosfix;
-extern short singlebend;
 extern short blocks;
 extern long block_size;
 extern long log_size;

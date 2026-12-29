@@ -44,7 +44,6 @@ static long CDECL setup_fvdi(unsigned long, long);
 /* called from startup assembler code */
 long CDECL startup(void);
 void CDECL vdi_debug(VDIpars * pars, long pc);
-void CDECL trap2_debug(long type, VDIpars *pars, unsigned short *stack);
 void CDECL lineA_debug(long opcode, long pc);
 
 
@@ -218,15 +217,7 @@ long startup(void)
 
     old_gdos = vq_gdos();
 
-#if 0 /* currently does not work */
-    if (booted && !singlebend)
-    {
-        trap2_address = (void (*)(void)) Setexc(34, trap2_temp);	/* Install a temporary trap handler if real boot (really necessary?) */
-    } else
-#endif
-    {
-        vdi_address = (void (*)(void)) Setexc(34, vdi_dispatch);	/*   otherwise the dispatcher directly */
-    }
+    vdi_address = (void (*)(void)) Setexc(34, vdi_dispatch);
 
     trap14_address = (void (*)(void)) Setexc(46, trap14);	/* Install an XBIOS handler */
 
@@ -743,30 +734,6 @@ void display_output(VDIpars *pars)
             PRINTF((" %d,%d", pars->ptsout[i], pars->ptsout[i + 1]));
         }
         PUTS("\n");
-    }
-}
-
-
-void CDECL trap2_debug(long type, VDIpars *pars, unsigned short *stack)
-{
-    int i;
-
-    PRINTF(("Stack: $%08lx\n", (long)stack)) ;
-    for (i = 0; i < 16; i++)
-    {
-        PRINTF(("$%04x ", *stack++));
-    }
-    PUTS(")\n");
-
-    type &= 0xffff;
-    if (type == 0x73)
-    {
-        vdi_debug(pars, 0);
-    } else
-    {
-        PRINTF(("Trap #2: $%lx ($%08lx)\n", type, *(long *) 0x88));
-
-        KEY_WAIT(10);
     }
 }
 

@@ -74,7 +74,6 @@ short key_pressed = 0;
 short key_stored = 0;
 short lineafix = 0;
 short xbiosfix = 0;
-short singlebend = 0;
 short blocks = BLOCKS;
 long block_size = BLOCK_SIZE * 1024L;
 long log_size = 1000;
@@ -162,7 +161,7 @@ static Option const options[] = {
     {"lineafix", { &lineafix }, 1 },        /* lineafix, modify more lineA variables than normally */
     {"xbiosfix", { &xbiosfix }, 1 },        /* xbiosfix, return correct screen addresses from the XBIOS */
     {"nopidalloc", { &dummy_v }, 1 },       /* obsolete */
-    {"singlebend", { &singlebend }, 1 },    /* singlebend, don't bend Trap #2 except at installation */
+    {"singlebend", { &dummy_v }, 1 },       /* obsolete */
     {"nomemlink", { &dummy_v }, 1 },        /* obsolete */
     {"keep", { &keep }, 1 },                /* keep, doesn't do anything at all currently */
 #if 0
