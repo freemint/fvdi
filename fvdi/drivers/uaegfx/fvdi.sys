@@ -18,7 +18,8 @@ PATH = C:\GEMSYS
 width -90
 height -90
 
-# If fVDI is not being started from the AUTO folder, comment this out. 
+# Comment this out only if fVDI is started by hand from the desktop.
+# Keep it when fVDI is started from the AUTO folder or from mint.cnf.
 booted
 
 

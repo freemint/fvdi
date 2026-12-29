@@ -14,6 +14,7 @@ exitkey q
 
 antialias
 filecache 1024
+# Memory in kbyte reserved at startup. fVDI allocates more when needed.
 preallocate 1024
 
 casekey b no_fsm_fonts
@@ -37,7 +38,8 @@ PATH = C:\GEMSYS
 width -95
 height -95
 
-# If fVDI is not being started from the AUTO folder, comment this out.
+# Comment this out only if fVDI is started by hand from the desktop.
+# Keep it when fVDI is started from the AUTO folder or from mint.cnf.
 booted
 
 
