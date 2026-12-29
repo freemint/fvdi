@@ -795,20 +795,17 @@ void *fmalloc(long size, long type)
         {
             PRINTF(("Allocation at $%08lx, %ld bytes\n", (long) new, size));
         }
-        if (memlink)
+        if (mblocks)
         {
-            if (mblocks)
-            {
-                new->prev = mblocks->prev;
-                new->next = mblocks;
-                ((Circle *)((long)mblocks->prev & ~1))->next = new;
-                mblocks->prev = (Circle *)((long)new | 1);
-            } else
-            {
-                mblocks = new;
-                new->prev = (Circle *)((long)new | 1);
-                new->next = new;
-            }
+            new->prev = mblocks->prev;
+            new->next = mblocks;
+            ((Circle *)((long)mblocks->prev & ~1))->next = new;
+            mblocks->prev = (Circle *)((long)new | 1);
+        } else
+        {
+            mblocks = new;
+            new->prev = (Circle *)((long)new | 1);
+            new->next = new;
         }
         new->size = size + sizeof(Circle);
         *(long *) &new[1] = size;
@@ -1083,6 +1080,7 @@ void check_memory(void)
 #define MIN_KB_BLOCK
 void *DRIVER_EXPORT malloc(size_t size)
 {
+    Circle *new;
     int m, n;
     const int sizes = (int)(sizeof(block_space) / sizeof(block_space[0]));
     char *block;
@@ -1173,22 +1171,18 @@ void *DRIVER_EXPORT malloc(size_t size)
 
     ((Circle *)block)->size = (((Circle *)block)->size & 0xffff) + (size << 16);
 
-    if (1 || memlink)
+    new = (Circle *)block;
+    if (block_used[n])
     {
-        Circle *new = (Circle *)block;
-
-        if (block_used[n])
-        {
-            new->prev = block_used[n]->prev;
-            new->next = block_used[n];
-            block_used[n]->prev->next = new;
-            block_used[n]->prev = new;
-        } else
-        {
-            block_used[n] = new;
-            new->prev = new;
-            new->next = new;
-        }
+        new->prev = block_used[n]->prev;
+        new->next = block_used[n];
+        block_used[n]->prev->next = new;
+        block_used[n]->prev = new;
+    } else
+    {
+        block_used[n] = new;
+        new->prev = new;
+        new->next = new;
     }
 
     free_blocks[n]--;
@@ -1254,33 +1248,14 @@ long free_size(void *addr)
     if (!((long) current->prev & 1))
     {
         size = current->size & 0xffff;
-#if 1
-        /*
-         * FIXME:
-         * memlink is forced here in free(). It is also forced in malloc().
-         * But it is not forced in fmalloc(), so current->prev may be 0.
-         * This can happen because real_access.funcs.malloc == fmalloc,
-         * so drivers indirectly call fmalloc(), hence current->prev is set to 0
-         * if nomemlink is used.
-         */
-        if (1 || memlink)
+        if (block_used[size] == current)
         {
-            if (block_used[size] == current)
-            {
-                block_used[size] = current->next;
-                if (current->next == current)
-                    block_used[size] = NULL;
-            }
-            if (current->prev == 0)
-            {
-                access->funcs.puts("BUG!! current->prev == 0");
-                access->funcs.puts("Please comment out nomemlink in fvdi.sys");
-                for (;;) ;
-            }
-            current->prev->next = current->next;
-            current->next->prev = current->prev;
+            block_used[size] = current->next;
+            if (current->next == current)
+                block_used[size] = NULL;
         }
-#endif
+        current->prev->next = current->next;
+        current->next->prev = current->prev;
         current->next = (Circle *) block_free[size];
         block_free[size] = (char *) current;
         free_blocks[size]++;
@@ -1288,15 +1263,12 @@ long free_size(void *addr)
         return 0;
     }
 
-    if (memlink)
-    {
 #if 0
-        current->prev->next = current->next;
+    current->prev->next = current->next;
 #else
-        ((Circle *) ((long) current->prev & ~1))->next = current->next;
+    ((Circle *) ((long) current->prev & ~1))->next = current->next;
 #endif
-        current->next->prev = current->prev;
-    }
+    current->next->prev = current->prev;
     size = current->size;
 
     if (pid)
@@ -1330,31 +1302,14 @@ void DRIVER_EXPORT free(void *addr)
     if (!((long)current->prev & 1))
     {
         size = current->size & 0xffff;
-        /*
-         * FIXME:
-         * memlink is forced here in free(). It is also forced in malloc().
-         * But it is not forced in fmalloc(), so current->prev may be 0.
-         * This can happen because real_access.funcs.malloc == fmalloc,
-         * so drivers indirectly call fmalloc(), hence current->prev is set to 0
-         * if nomemlink is used.
-         */
-        if (1 || memlink)
+        if (block_used[size] == current)
         {
-            if (block_used[size] == current)
-            {
-                block_used[size] = current->next;
-                if (current->next == current)
-                    block_used[size] = NULL;
-            }
-            if (current->prev == 0)
-            {
-                access->funcs.puts("BUG!! current->prev == 0\n");
-                access->funcs.puts("Please comment out nomemlink in fvdi.sys\n");
-                for (;;) ;
-            }
-            current->prev->next = current->next;
-            current->next->prev = current->prev;
+            block_used[size] = current->next;
+            if (current->next == current)
+                block_used[size] = NULL;
         }
+        current->prev->next = current->next;
+        current->next->prev = current->prev;
         current->next = (Circle *)block_free[size];
         block_free[size] = (char *)current;
         free_blocks[size]++;
@@ -1362,15 +1317,12 @@ void DRIVER_EXPORT free(void *addr)
         return;
     }
 
-    if (memlink)
-    {
 #if 0
-        current->prev->next = current->next;
+    current->prev->next = current->next;
 #else
-        ((Circle *)((long)current->prev & ~1))->next = current->next;
+    ((Circle *)((long)current->prev & ~1))->next = current->next;
 #endif
-        current->next->prev = current->prev;
-    }
+    current->next->prev = current->prev;
 
     if (pid)
     {           /* Pretend to be fVDI if possible */

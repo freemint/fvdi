@@ -75,7 +75,6 @@ short key_stored = 0;
 short lineafix = 0;
 short xbiosfix = 0;
 short singlebend = 0;
-short memlink = 1;
 short blocks = BLOCKS;
 long block_size = BLOCK_SIZE * 1024L;
 long log_size = 1000;
@@ -164,7 +163,7 @@ static Option const options[] = {
     {"xbiosfix", { &xbiosfix }, 1 },        /* xbiosfix, return correct screen addresses from the XBIOS */
     {"nopidalloc", { &dummy_v }, 1 },       /* obsolete */
     {"singlebend", { &singlebend }, 1 },    /* singlebend, don't bend Trap #2 except at installation */
-    {"nomemlink", { &memlink }, 0 },        /* nomemlink, don't maintain a list of allocated blocks of memory */
+    {"nomemlink", { &dummy_v }, 1 },        /* obsolete */
     {"keep", { &keep }, 1 },                /* keep, doesn't do anything at all currently */
 #if 0
     {"alias", { &alias }, 0 },              /* alias, doesn't do anything at all currently */

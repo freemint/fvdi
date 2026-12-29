@@ -81,7 +81,6 @@ extern short lineafix;
 extern short bconout;
 extern short xbiosfix;
 extern short singlebend;
-extern short memlink;
 extern short blocks;
 extern long block_size;
 extern long log_size;
