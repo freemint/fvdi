@@ -90,4 +90,7 @@ static short hatches[][16] = {
       0x399c, 0x799e, 0x718e, 0x718e, 0x6186, 0x4182, 0x0000, 0x0000 }
 };
 
+/* Used until vsf_udpat() is called */
+short *default_user_pattern = &hatches[12][0];
+
 short *pattern_ptrs[] = { solid, solid, &patterns[0][0], &hatches[0][0] };

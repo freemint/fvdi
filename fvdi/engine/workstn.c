@@ -319,6 +319,7 @@ void CDECL v_opnvwk(Virtual *vwk, VDIpars *pars)
     }
 
     vwk->fill.user.pattern.in_use = (short *)((long)vwk + sizeof(Virtual));
+    copymem(default_user_pattern, vwk->fill.user.pattern.in_use, 32);
     vwk->fill.user.pattern.extra = 0;
     vwk->fill.user.multiplane = 0;
 

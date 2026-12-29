@@ -345,6 +345,7 @@ static void copy_setup(Virtual *def, int vwk_no, short intout[], short ptsout[])
 
     copymem(def, vwk, sizeof(Virtual));
     vwk->fill.user.pattern.in_use = (short *) &vwk[1];  /* Right behind vwk */
+    copymem(default_user_pattern, vwk->fill.user.pattern.in_use, 32);
     vwk->fill.user.pattern.extra = 0;
     vwk->fill.user.multiplane = 0;
     vwk->standard_handle = vwk_no;

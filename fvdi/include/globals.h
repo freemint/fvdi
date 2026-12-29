@@ -50,6 +50,7 @@ extern Function default_functions[];
 extern void *default_opcode5[];
 extern void *default_opcode11[];
 
+extern short *default_user_pattern;
 extern short *pattern_ptrs[];
 extern short solid[];
 extern short hollow[];
