@@ -108,8 +108,8 @@ static Virtual **find_handle_entry(short hnd)
 /* Find (or create, if necessary) a free handle */
 static short find_free_handle(Virtual ***handle_entry)
 {
-    short hnd, handles;
-    Virtual ***link, ***last, **handle_table;
+    short hnd, handles, i;
+    Virtual ***link, **handle_table;
 
     handles = HANDLES;
     for (hnd = 1; hnd < handles; hnd++)
@@ -122,23 +122,21 @@ static short find_free_handle(Virtual ***handle_entry)
     }
 
     link = &handle_link;
-    last = link;
     while ((handle_table = *link) != NULL)
     {
         if (debug)
         {
             PUTS("Looking for free handle in extra table\n");
         }
-        handles += (long)handle_table[-2];
-        for (; hnd < handles; hnd++)
+        handles = (long)handle_table[-2];
+        for (i = 0; i < handles; i++, hnd++)
         {
-            if (handle_table[hnd] == non_fvdi_vwk)
+            if (handle_table[i] == non_fvdi_vwk)
             {
-                *handle_entry = &handle[hnd];
+                *handle_entry = &handle_table[i];
                 return hnd;
             }
         }
-        last = link;
         link = (Virtual ***)&handle_table[-1];
     }
 
@@ -152,9 +150,9 @@ static short find_free_handle(Virtual ***handle_entry)
         }
         handle_table[0] = (Virtual *)((long)handles);
         handle_table[1] = 0;
-        for (handles--; handles >= 2; handles--)
-            handle_table[handles] = non_fvdi_vwk;
-        *last = &handle_table[2];
+        for (i = 0; i < handles; i++)
+            handle_table[i + 2] = non_fvdi_vwk;
+        *link = &handle_table[2];
         *handle_entry = &handle_table[2];
         return hnd;
     }
